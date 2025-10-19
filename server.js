@@ -16,21 +16,26 @@ const pool = mysql.createPool({
 app.get('/api/apartment-data', async (req, res) => {
     let connection;
     try {
+        console.log('API: Kérés érkezett /api/apartment-data végpontra.'); // ÚJ LOG
         connection = await pool.getConnection();
+        console.log('API: Adatbázis-kapcsolat sikeresen létrehozva.'); // ÚJ LOG
+
         const [rows] = await connection.execute("SELECT * FROM apartment_details LIMIT 1;");
-        
+        console.log('API: Adatbázis-lekérdezés sikeres.'); // ÚJ LOG
+
         if (rows.length > 0) {
             const data = rows[0];
             res.json(data);
         } else {
-            res.status(404).json({ message: 'Nem található apartman adat.' });
+            res.status(404).json({ message: 'Nem található adat.' });
         }
 
-    } catch (err) {
-        console.error('Adatbázis hiba:', err);
+    } catch (err) { 
+        console.error('Adatbázis hiba az API kérés közben:', err); // Kicsit pontosított hibaüzenet
         res.status(500).json({ message: 'Szerver oldali hiba történt.' });
-    } finally {
+    } finally { 
         if (connection) {
+            console.log('API: Adatbázis-kapcsolat lezárása.'); // ÚJ LOG
             connection.release();
         }
     }
